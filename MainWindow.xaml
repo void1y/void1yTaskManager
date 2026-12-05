@@ -1,0 +1,310 @@
+﻿<Window x:Class="void1yTaskManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="void1yTask — диспетчер задач" Icon="icon.ico" Width="1180" Height="760" MinWidth="960" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource InkBrush}"
+        FontFamily="Manrope, Segoe UI" FontSize="14">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="64"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Шапка (.top) -->
+        <Border Grid.Row="0" Background="{DynamicResource BgBrush}" BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="0,0,0,1" Padding="28,0">
+            <DockPanel>
+                <Button x:Name="ThemeBtn" DockPanel.Dock="Right" Style="{StaticResource RoundButton}" Click="Theme_Click"/>
+                <Border DockPanel.Dock="Right" Background="{DynamicResource Panel2Brush}" CornerRadius="20" Padding="14,6"
+                        Margin="0,0,14,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="TopStat" Text="CPU —  ·  RAM —" Foreground="{DynamicResource MutedBrush}" FontWeight="SemiBold"/>
+                </Border>
+                <TextBlock FontSize="24" FontWeight="ExtraBold" VerticalAlignment="Center">
+                    <Run Text="void1y"/><Run Text="Task" Foreground="{DynamicResource AccentGradient}"/>
+                </TextBlock>
+            </DockPanel>
+        </Border>
+
+        <TextBlock Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,14,8" Panel.ZIndex="10"
+                   FontSize="12" Foreground="{DynamicResource MutedBrush}">
+            <Run Text="by "/><Hyperlink NavigateUri="https://t.me/void1y" Click="Author_Click" Foreground="{DynamicResource InkBrush}" TextDecorations="{x:Null}" FontWeight="Bold">@void1y</Hyperlink>
+        </TextBlock>
+        <Grid Grid.Row="1" Margin="28,24,28,24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="230"/>
+                <ColumnDefinition Width="26"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Левое меню (#sections) -->
+            <Border Grid.Column="0" Style="{StaticResource Card}" Padding="12" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="РАЗДЕЛЫ" FontSize="12" FontWeight="ExtraBold" Style="{StaticResource Muted}" Margin="12,6,0,10"/>
+                    <RadioButton x:Name="NavProcs" GroupName="nav" Style="{StaticResource NavButton}" IsChecked="True" Content="⚙   Процессы" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavMon" GroupName="nav" Style="{StaticResource NavButton}" Content="🌡   Мониторинг" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavSensors" GroupName="nav" Style="{StaticResource NavButton}" Content="📊   Датчики" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavOverlay" GroupName="nav" Style="{StaticResource NavButton}" Content="🖥   Оверлей" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavBoost" GroupName="nav" Style="{StaticResource NavButton}" Content="🚀   Игровой буст" Checked="Nav_Checked"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ═══ Страница: Процессы ═══ -->
+            <Grid x:Name="PageProcs" Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Процессы" Style="{StaticResource Sec}"/>
+                <DockPanel Grid.Row="1" Margin="0,0,0,14" LastChildFill="False">
+                    <TextBox x:Name="SearchBox" DockPanel.Dock="Left" Width="320" Style="{StaticResource SearchBox}" TextChanged="Search_Changed"/>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <RadioButton x:Name="SortCpu" GroupName="sort" Style="{StaticResource PillToggle}" Content="CPU" IsChecked="True" Checked="Sort_Checked"/>
+                        <RadioButton x:Name="SortMem" GroupName="sort" Style="{StaticResource PillToggle}" Content="Память" Checked="Sort_Checked"/>
+                        <RadioButton x:Name="SortName" GroupName="sort" Style="{StaticResource PillToggle}" Content="Имя" Checked="Sort_Checked"/>
+                    </StackPanel>
+                </DockPanel>
+                <Grid Grid.Row="2" Margin="15,0,15,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/><ColumnDefinition Width="70"/><ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="100"/><ColumnDefinition Width="100"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Имя" Style="{StaticResource Muted}"/>
+                    <TextBlock Grid.Column="1" Text="PID" Style="{StaticResource Muted}"/>
+                    <TextBlock Grid.Column="2" Text="CPU" Style="{StaticResource Muted}"/>
+                    <TextBlock Grid.Column="3" Text="Память" Style="{StaticResource Muted}"/>
+                </Grid>
+                <ListBox x:Name="ProcList" Grid.Row="3" Style="{StaticResource PlainList}" SelectionMode="Single">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/><ColumnDefinition Width="70"/><ColumnDefinition Width="160"/>
+                                    <ColumnDefinition Width="100"/><ColumnDefinition Width="100"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Pid}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ProgressBar Width="90" Value="{Binding Cpu, Mode=OneWay}"/>
+                                    <TextBlock Text="{Binding CpuText}" Margin="10,0,0,0" Width="40"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="3" Text="{Binding MemText}" VerticalAlignment="Center"/>
+                                <Button Grid.Column="4" Content="Завершить" Style="{StaticResource GhostButton}" Padding="12,6" FontSize="13" Click="EndProc_Click"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+
+            <!-- ═══ Страница: Мониторинг ═══ -->
+            <Grid x:Name="PageMon" Grid.Column="2" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Мониторинг" Style="{StaticResource Sec}"/>
+                <UniformGrid Grid.Row="1" Columns="2">
+                    <Border Style="{StaticResource CardShadow}" Margin="0,0,12,16">
+                        <StackPanel>
+                            <TextBlock Text="Загрузка процессора" Style="{StaticResource Muted}"/>
+                            <TextBlock x:Name="CpuVal" Text="—" FontSize="38" FontWeight="ExtraBold"/>
+                            <ProgressBar x:Name="CpuBar" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardShadow}" Margin="12,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="Оперативная память" Style="{StaticResource Muted}"/>
+                            <TextBlock x:Name="RamVal" Text="—" FontSize="38" FontWeight="ExtraBold"/>
+                            <ProgressBar x:Name="RamBar" Margin="0,8,0,0"/>
+                            <TextBlock x:Name="RamDetail" Style="{StaticResource Muted}" Margin="0,8,0,0" FontSize="13"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardShadow}" Margin="0,0,12,16">
+                        <StackPanel>
+                            <TextBlock Text="Температура CPU" Style="{StaticResource Muted}"/>
+                            <TextBlock x:Name="CpuTempVal" Text="—" FontSize="38" FontWeight="ExtraBold"/>
+                            <ProgressBar x:Name="CpuTempBar" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardShadow}" Margin="12,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="Температура GPU" Style="{StaticResource Muted}"/>
+                            <TextBlock x:Name="GpuTempVal" Text="—" FontSize="38" FontWeight="ExtraBold"/>
+                            <ProgressBar x:Name="GpuTempBar" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+                <Border Grid.Row="2" Style="{StaticResource Notice}">
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource NoticeInkBrush}"
+                               Text="Температуры читает LibreHardwareMonitor, для этого нужен запуск от имени администратора. Полный список датчиков — в разделе «Датчики». Если датчик не найден, показывается «—». Выше 70 °C значение подсвечивается жёлтым, выше 85 °C — красным."/>
+                </Border>
+            </Grid>
+
+            <!-- ═══ Страница: Датчики ═══ -->
+            <Grid x:Name="PageSensors" Grid.Column="2" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Датчики" Style="{StaticResource Sec}"/>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="-8,0,0,14">
+                    <RadioButton x:Name="FilTemp" GroupName="fil" Style="{StaticResource PillToggle}" Content="Температуры" IsChecked="True" Checked="Filter_Checked"/>
+                    <RadioButton x:Name="FilLoad" GroupName="fil" Style="{StaticResource PillToggle}" Content="Нагрузка" Checked="Filter_Checked"/>
+                    <RadioButton x:Name="FilClock" GroupName="fil" Style="{StaticResource PillToggle}" Content="Частоты" Checked="Filter_Checked"/>
+                    <RadioButton x:Name="FilFan" GroupName="fil" Style="{StaticResource PillToggle}" Content="Вентиляторы" Checked="Filter_Checked"/>
+                    <RadioButton x:Name="FilPower" GroupName="fil" Style="{StaticResource PillToggle}" Content="Питание" Checked="Filter_Checked"/>
+                    <RadioButton x:Name="FilAll" GroupName="fil" Style="{StaticResource PillToggle}" Content="Все" Checked="Filter_Checked"/>
+                </StackPanel>
+                <Grid Grid.Row="2" Margin="15,0,15,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/><ColumnDefinition Width="110"/><ColumnDefinition Width="95"/><ColumnDefinition Width="95"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Датчик" Style="{StaticResource Muted}"/>
+                    <TextBlock Grid.Column="1" Text="Сейчас" Style="{StaticResource Muted}"/>
+                    <TextBlock Grid.Column="2" Text="Мин" Style="{StaticResource Muted}"/>
+                    <TextBlock Grid.Column="3" Text="Макс" Style="{StaticResource Muted}"/>
+                </Grid>
+                <ListBox x:Name="SensorList" Grid.Row="3" Style="{StaticResource PlainList}" ScrollViewer.CanContentScroll="False">
+                    <ListBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="ExtraBold"
+                                               Foreground="{DynamicResource A1Brush}" Margin="4,12,0,8"/>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListBox.GroupStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/><ColumnDefinition Width="110"/><ColumnDefinition Width="95"/><ColumnDefinition Width="95"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="1" Text="{Binding ValueText}" FontWeight="ExtraBold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Level}" Value="warn"><Setter Property="Foreground" Value="{DynamicResource WarnBrush}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Level}" Value="danger"><Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Grid.Column="2" Text="{Binding MinText}" Style="{StaticResource Muted}"/>
+                                <TextBlock Grid.Column="3" Text="{Binding MaxText}" Style="{StaticResource Muted}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+
+            <!-- ═══ Страница: Оверлей ═══ -->
+            <Grid x:Name="PageOverlay" Grid.Column="2" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Оверлей для игр" Style="{StaticResource Sec}"/>
+                <Border Grid.Row="1" Style="{StaticResource Notice}" Margin="0,0,0,14">
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource NoticeInkBrush}"
+                               Text="Маленькое окно с показателями поверх всех окон. Видно в играх в режиме «Окно без рамки» (borderless) или «Оконный». В эксклюзивном полноэкранном режиме Windows рисует игру поверх всего, и оверлей не виден. Горячие клавиши: Ctrl+Alt+O — показать/скрыть, Ctrl+Alt+L — закрепить/открепить."/>
+                </Border>
+                <Border Grid.Row="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="OverlayToggleBtn" Content="Показать оверлей" Style="{StaticResource PillButton}" Click="OverlayToggle_Click"/>
+                            <CheckBox x:Name="LockCheck" Content="Закрепить: клики проходят сквозь окно" Margin="20,0,0,0"
+                                      Checked="Lock_Changed" Unchecked="Lock_Changed"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Место на экране" FontWeight="ExtraBold" Margin="0,20,0,8"/>
+                        <StackPanel Orientation="Horizontal" Margin="-8,0,0,0">
+                            <RadioButton x:Name="CornerTL" GroupName="corner" Style="{StaticResource PillToggle}" Content="↖ слева сверху" Checked="Corner_Checked"/>
+                            <RadioButton x:Name="CornerTR" GroupName="corner" Style="{StaticResource PillToggle}" Content="↗ справа сверху" Checked="Corner_Checked"/>
+                            <RadioButton x:Name="CornerBL" GroupName="corner" Style="{StaticResource PillToggle}" Content="↙ слева снизу" Checked="Corner_Checked"/>
+                            <RadioButton x:Name="CornerBR" GroupName="corner" Style="{StaticResource PillToggle}" Content="↘ справа снизу" Checked="Corner_Checked"/>
+                        </StackPanel>
+                        <TextBlock Text="Окно можно перетащить мышкой в любое место, пока оно не закреплено." Style="{StaticResource Muted}" FontSize="12" Margin="0,8,0,0"/>
+
+                        <TextBlock Text="Прозрачность" FontWeight="ExtraBold" Margin="0,20,0,8"/>
+                        <Slider x:Name="OpacitySlider" Minimum="0.3" Maximum="1" Width="260" HorizontalAlignment="Left" ValueChanged="Opacity_Changed"/>
+
+                        <TextBlock Text="Что показывать" FontWeight="ExtraBold" Margin="0,20,0,10"/>
+                        <ItemsControl x:Name="ChoiceList">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Content="{Binding Label}" Margin="0,0,24,10"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ═══ Страница: Игровой буст ═══ -->
+            <Grid x:Name="PageBoost" Grid.Column="2" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Игровой буст" Style="{StaticResource Sec}"/>
+                <Border Grid.Row="1" Style="{StaticResource Notice}" Margin="0,0,0,14">
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource NoticeInkBrush}"
+                               Text="Окна закрываются мягко (как кнопкой ✕) — программа может спросить про сохранение. Приложения без окон завершаются сразу. Системные процессы Windows не показываются и не трогаются."/>
+                </Border>
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource Card}">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+                                <TextBlock Text="1. Выберите игру" FontSize="16" FontWeight="ExtraBold" VerticalAlignment="Center"/>
+                                <Button DockPanel.Dock="Right" Content="Обновить" Style="{StaticResource GhostButton}" Padding="12,6" FontSize="13" Click="RefreshBoost_Click"/>
+                            </DockPanel>
+                            <ListBox x:Name="GameList" Style="{StaticResource PlainList}" SelectionMode="Single" SelectionChanged="Game_Selected">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
+                                            <TextBlock Text="{Binding Title}" Style="{StaticResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Card}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="2. Что закрыть" FontSize="16" FontWeight="ExtraBold" Margin="0,0,0,12"/>
+                            <ListBox x:Name="CandList" Style="{StaticResource PlainList}" SelectionMode="Single">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Info}" Style="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center"/>
+                                            <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Content="{Binding Name}" FontWeight="Bold"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+                <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,16,0,0">
+                    <Button x:Name="BoostBtn" Content="🚀  Включить буст" Style="{StaticResource PillButton}" Click="Boost_Click"/>
+                    <Button x:Name="RestoreBtn" Content="Вернуть всё" Style="{StaticResource GhostButton}" Padding="22,11" Margin="10,0,0,0" Click="Restore_Click"/>
+                    <CheckBox x:Name="PrioCheck" Content="Приоритет игры: высокий" IsChecked="True" Margin="22,0,0,0"/>
+                    <CheckBox x:Name="PowerCheck" Content="Режим высокой производительности" IsChecked="True" Margin="16,0,0,0"/>
+                </StackPanel>
+                <Border x:Name="StatusBox" Grid.Row="4" Style="{StaticResource Notice}" Margin="0,14,0,0" Visibility="Collapsed">
+                    <TextBlock x:Name="StatusText" TextWrapping="Wrap" Foreground="{DynamicResource NoticeInkBrush}"/>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

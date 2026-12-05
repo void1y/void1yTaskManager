@@ -1,0 +1,31 @@
+<Window x:Class="void1yTaskManager.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight" Focusable="False"
+        FontFamily="Manrope, Segoe UI" Title="void1yTask overlay">
+    <Border CornerRadius="14" Background="#E614122A" BorderBrush="#559A8CFF" BorderThickness="1"
+            Padding="14,10" MouseLeftButtonDown="Root_MouseDown">
+        <StackPanel>
+            <TextBlock FontSize="11" FontWeight="ExtraBold">
+                <Run Text="void1y" Foreground="#ECE9FF"/><Run Text="Task" Foreground="#B9AEFF"/>
+            </TextBlock>
+            <ItemsControl x:Name="Items" Margin="0,6,0,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" MinWidth="86"/>
+                                <ColumnDefinition Width="Auto" MinWidth="70"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Label}" Foreground="#A39FC7" FontSize="13"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Text}" Foreground="{Binding Fg}"
+                                       FontSize="13" FontWeight="ExtraBold" HorizontalAlignment="Right"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </Border>
+</Window>

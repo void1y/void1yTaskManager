@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Тёмная лаванда -->
+    <SolidColorBrush x:Key="BgBrush" Color="#14122A"/>
+    <SolidColorBrush x:Key="PanelBrush" Color="#1D1A3A"/>
+    <SolidColorBrush x:Key="Panel2Brush" Color="#26224A"/>
+    <SolidColorBrush x:Key="LineBrush" Color="#36316A"/>
+    <SolidColorBrush x:Key="InkBrush" Color="#ECE9FF"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#A39FC7"/>
+    <SolidColorBrush x:Key="A1Brush" Color="#9A8CFF"/>
+    <SolidColorBrush x:Key="A2Brush" Color="#B9AEFF"/>
+    <SolidColorBrush x:Key="SoftBrush" Color="#299A8CFF"/>
+    <SolidColorBrush x:Key="WarnBrush" Color="#E3A008"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#FF7B93"/>
+    <SolidColorBrush x:Key="NoticeBgBrush" Color="#3A3014"/>
+    <SolidColorBrush x:Key="NoticeLineBrush" Color="#6B5A1F"/>
+    <SolidColorBrush x:Key="NoticeInkBrush" Color="#F3D78A"/>
+    <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#9A8CFF" Offset="0"/>
+        <GradientStop Color="#B9AEFF" Offset="1"/>
+    </LinearGradientBrush>
+</ResourceDictionary>
